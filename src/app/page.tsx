@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { Search, Calendar, X, ChevronLeft, ChevronRight, LogOut, Monitor, Users, FolderKanban, Camera, Clock, Settings as SettingsIcon, Trash2 } from 'lucide-react'
+import { Search, Calendar, X, ChevronLeft, ChevronRight, Monitor, Users, FolderKanban, Camera } from 'lucide-react'
+import TopNav from '@/components/TopNav'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -84,12 +85,6 @@ export default function Dashboard() {
     setTimeout(() => fetchScreenshots(1), 0)
   }
 
-  const handleLogout = () => {
-    localStorage.removeItem('token')
-    document.cookie = 'token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT'
-    router.push('/login')
-  }
-
   const formatDate = (iso: string) => {
     try {
       // EXE sends IST time (e.g. "2026-10-14 13:59:00"). Display as-is, no conversion.
@@ -119,37 +114,7 @@ export default function Dashboard() {
 
   return (
     <div className="min-h-screen bg-muted/40">
-      <header className="sticky top-0 z-40 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-        <div className="container flex h-16 items-center justify-between px-4">
-          <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-              <Camera className="h-5 w-5" />
-            </div>
-            <div>
-              <h1 className="text-lg font-semibold tracking-tight">Task Tracking App</h1>
-              <p className="text-xs text-muted-foreground">Screenshot monitoring</p>
-            </div>
-          </div>
-          <div className="flex items-center gap-2">
-            <Button variant="outline" size="sm" onClick={() => router.push('/inactive-log')}>
-              <Clock className="h-4 w-4" />
-              Inactive Log
-            </Button>
-            <Button variant="outline" size="sm" onClick={() => router.push('/cleanup')}>
-              <Trash2 className="h-4 w-4" />
-              Cleanup
-            </Button>
-            <Button variant="outline" size="sm" onClick={() => router.push('/settings')}>
-              <SettingsIcon className="h-4 w-4" />
-              Settings
-            </Button>
-            <Button variant="outline" size="sm" onClick={handleLogout}>
-              <LogOut className="h-4 w-4" />
-              Logout
-            </Button>
-          </div>
-        </div>
-      </header>
+      <TopNav subtitle="Screenshot monitoring" />
 
       <main className="container px-4 py-6 space-y-6">
         <div className="grid gap-4 md:grid-cols-3">
