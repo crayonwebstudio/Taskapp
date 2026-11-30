@@ -19,13 +19,13 @@ export const runtime = 'nodejs'
 //       image is not stored as base64 any more)
 //     inactive-logs.csv and inactive-work-logs.csv for the same
 //       employee and date range, when any exist.
-//   Limits: date range is required, at most 31 days, at most 1000
+//   Limits: date range is required, at most 31 days, at most 3000
 //   images per archive. Download in smaller ranges when there are more.
 //   Images are streamed in batches of 100, so a large archive does not
 //   hold every image in memory at once.
 
 const MAX_DAYS = 31
-const MAX_IMAGES = 1000
+const MAX_IMAGES = 3000
 const BATCH = 100
 
 function requireAdmin(req: NextRequest) {
@@ -124,7 +124,10 @@ export async function GET(req: NextRequest) {
     }
 
     // Stream the ZIP: images in batches, log files built as we go.
-    const archive = archiver('zip', { zlib: { level: 6 } })
+    // The response must be returned BEFORE the archive is built.
+    // Finalizing first would buffer the whole ZIP in memory with no
+    // reader attached, which closed the connection on large archives.
+    const archive = archiver('zip', { zlib: { level: 1 } })
     const stream = new PassThrough()
     archive.pipe(stream)
     archive.on('error', (err: any) => stream.destroy(err))
@@ -132,6 +135,17 @@ export async function GET(req: NextRequest) {
     const who = employeeId ? employeeId.replace(/[^A-Za-z0-9_-]/g, '') : 'all'
     const filename = `screenshots_${who}_${dateFrom}_to_${dateTo}.zip`
 
+    const response = new NextResponse(stream as any, {
+      headers: {
+        'Content-Type': 'application/zip',
+        'Content-Disposition': `attachment; filename="${filename}"`,
+        'Cache-Control': 'no-store',
+      },
+    })
+
+    // Build the archive in the background, after the response is returned,
+    // so the ZIP streams to the browser as it is created.
+    const buildArchive = async () => {
     const logLines: string[] = [
       'file,employee_id,employee_name,project_id,project_name,task_id,captured_at,status',
     ]
@@ -221,14 +235,12 @@ export async function GET(req: NextRequest) {
 
     archive.append(logLines.join('\n') + '\n', { name: 'log.csv' })
     await archive.finalize()
-
-    return new NextResponse(stream as any, {
-      headers: {
-        'Content-Type': 'application/zip',
-        'Content-Disposition': `attachment; filename="${filename}"`,
-        'Cache-Control': 'no-store',
-      },
+    }
+    buildArchive().catch((err: any) => {
+      console.error('Download archive error:', err)
+      stream.destroy(err)
     })
+    return response
   } catch (err) {
     console.error('Download error:', err)
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
