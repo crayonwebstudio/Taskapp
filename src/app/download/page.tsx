@@ -153,7 +153,7 @@ export default function DownloadPage() {
               the older images from Cleanup.
             </p>
             <p className="mt-2 text-sm text-muted-foreground">
-              Limit: at most 31 days and 1000 images per archive. For a bigger range,
+              Limit: at most 31 days and 3000 images per archive. For a bigger range,
               download it in smaller date ranges.
             </p>
           </CardContent>
