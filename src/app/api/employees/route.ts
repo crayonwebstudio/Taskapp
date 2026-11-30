@@ -17,10 +17,11 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
     const res = await query(
-      `SELECT employee_id, COALESCE(NULLIF(employee_name, ''), employee_id) AS employee_name,
+      `SELECT employee_id,
+              COALESCE(MAX(NULLIF(employee_name, '')), employee_id) AS employee_name,
               COUNT(*) AS screenshot_count
        FROM screenshots
-       GROUP BY employee_id, employee_name
+       GROUP BY employee_id
        ORDER BY employee_name ASC`
     )
     const employees = res.rows.map((r: any) => ({
