@@ -6,6 +6,8 @@ import { Button } from '@/components/ui/button'
 
 // Shared top menu, shown beside the Dashboard on every main page.
 // Dashboard, Download, Cleanup, Inactive Log, Settings, Logout.
+// Compact on purpose: small buttons, labels hidden on narrow screens
+// (icons only), so Settings and Logout are never cut off at the edge.
 export default function TopNav({ subtitle }: { subtitle: string }) {
   const router = useRouter()
   const pathname = usePathname()
@@ -26,9 +28,9 @@ export default function TopNav({ subtitle }: { subtitle: string }) {
 
   return (
     <header className="sticky top-0 z-40 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-      <div className="container flex h-16 items-center justify-between px-4">
+      <div className="container flex min-h-16 flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 py-2">
         <div className="flex items-center gap-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground">
             <Camera className="h-5 w-5" />
           </div>
           <div>
@@ -36,21 +38,23 @@ export default function TopNav({ subtitle }: { subtitle: string }) {
             <p className="text-xs text-muted-foreground">{subtitle}</p>
           </div>
         </div>
-        <nav className="flex items-center gap-2" aria-label="Main menu">
+        <nav className="flex flex-wrap items-center gap-1.5" aria-label="Main menu">
           {items.map(({ href, label, icon: Icon }) => (
             <Button
               key={href}
               variant={pathname === href ? 'default' : 'outline'}
               size="sm"
+              title={label}
+              className="h-8 px-2 text-xs"
               onClick={() => router.push(href)}
             >
               <Icon className="h-4 w-4" />
-              {label}
+              <span className="hidden lg:inline">{label}</span>
             </Button>
           ))}
-          <Button variant="outline" size="sm" onClick={handleLogout}>
+          <Button variant="outline" size="sm" title="Logout" className="h-8 px-2 text-xs" onClick={handleLogout}>
             <LogOut className="h-4 w-4" />
-            Logout
+            <span className="hidden lg:inline">Logout</span>
           </Button>
         </nav>
       </div>
