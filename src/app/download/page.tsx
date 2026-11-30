@@ -13,7 +13,6 @@ interface EmployeeStat {
   employee_id: string
   employee_name: string
   screenshot_count: number
-  screenshot_size: string
 }
 
 interface Preview {
@@ -41,7 +40,7 @@ export default function DownloadPage() {
       router.push('/login')
       return
     }
-    fetch('/api/cleanup', { headers: { Authorization: `Bearer ${token}` } })
+    fetch('/api/employees', { headers: { Authorization: `Bearer ${token}` } })
       .then((res) => {
         if (res.status === 401) router.push('/login')
         return res.json()
@@ -196,7 +195,12 @@ export default function DownloadPage() {
             </div>
             {selected && (
               <p className="mt-3 text-sm text-muted-foreground">
-                {selected.employee_name} has {selected.screenshot_count} images in total ({selected.screenshot_size}).
+                {selected.employee_name} has {selected.screenshot_count} images in total.
+              </p>
+            )}
+            {employees.length === 0 && (
+              <p className="mt-3 text-sm text-muted-foreground">
+                No employees loaded yet. If this stays empty, reload the page.
               </p>
             )}
             {preview && (
