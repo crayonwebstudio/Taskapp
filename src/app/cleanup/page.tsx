@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { LogOut, Camera, LayoutDashboard, Trash2 } from 'lucide-react'
+import { Trash2 } from 'lucide-react'
+import TopNav from '@/components/TopNav'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -103,37 +104,9 @@ export default function CleanupPage() {
     setDeleting(false)
   }
 
-  const handleLogout = () => {
-    localStorage.removeItem('token')
-    document.cookie = 'token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT'
-    router.push('/login')
-  }
-
   return (
     <div className="min-h-screen bg-muted/40">
-      <header className="sticky top-0 z-40 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-        <div className="container flex h-16 items-center justify-between px-4">
-          <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-              <Camera className="h-5 w-5" />
-            </div>
-            <div>
-              <h1 className="text-lg font-semibold tracking-tight">Task Tracking App</h1>
-              <p className="text-xs text-muted-foreground">Cleanup</p>
-            </div>
-          </div>
-          <div className="flex items-center gap-2">
-            <Button variant="outline" size="sm" onClick={() => router.push('/')}>
-              <LayoutDashboard className="h-4 w-4" />
-              Dashboard
-            </Button>
-            <Button variant="outline" size="sm" onClick={handleLogout}>
-              <LogOut className="h-4 w-4" />
-              Logout
-            </Button>
-          </div>
-        </div>
-      </header>
+      <TopNav subtitle="Cleanup" />
 
       <main className="container px-4 py-6 space-y-6">
         <Card>
